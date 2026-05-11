@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Wave Grabber · UrbnSurf Sydney</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-1: #06121b;
+    --bg-2: #103048;
+    --surface: rgba(255,255,255,0.05);
+    --surface-2: rgba(255,255,255,0.09);
+    --border: rgba(255,255,255,0.12);
+    --text: #f3f6f9;
+    --text-muted: rgba(243,246,249,0.6);
+    --text-dim: rgba(243,246,249,0.4);
+    --accent: #ff6b3d;
+    --accent-soft: #ffaa7a;
+    --foam: #c5e6ec;
+    --mint: #5eead4;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; overscroll-behavior: none; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    color: var(--text);
+    background: radial-gradient(ellipse at top, var(--bg-2) 0%, var(--bg-1) 65%);
+    min-height: 100vh;
+    padding: 28px 16px 64px;
+    letter-spacing: -0.01em;
+    line-height: 1.45;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(255,170,122,0.10), transparent 38%),
+      radial-gradient(circle at 8% 78%, rgba(94,234,212,0.06), transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  header { margin-bottom: 28px; }
+  .eyebrow {
+    color: var(--text-dim);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: clamp(40px, 11vw, 60px);
+    line-height: 0.92;
+    margin: 0 0 10px;
+    letter-spacing: -0.035em;
+    font-variation-settings: "opsz" 72;
+  }
+  h1 em {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin: 0;
+    max-width: 460px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 20px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .session-card { margin-bottom: 20px; padding-bottom: 20px; }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .row:last-of-type { border-bottom: 0; }
+  .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .stepper button {
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-size: 20px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1;
+  }
+  .stepper button:active { background: rgba(255,255,255,0.08); }
+  .stepper .value {
+    padding: 8px 8px;
+    font-weight: 600;
+    font-size: 15px;
+    min-width: 124px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .toggle {
+    display: flex;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 3px;
+  }
+  .toggle button {
+    background: transparent;
+    border: 0;
+    color: var(--text-muted);
+    padding: 8px 18px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.15s;
+  }
+  .toggle button.active {
+    background: var(--accent);
+    color: white;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  button.cta {
+    flex: 1 1 140px;
+    background: var(--accent);
+    color: white;
+    border: 0;
+    border-radius: 14px;
+    padding: 15px 18px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: transform 0.12s, opacity 0.2s;
+    box-shadow: 0 10px 28px -10px rgba(255,107,61,0.45);
+    letter-spacing: -0.005em;
+  }
+  button.cta:active { transform: scale(0.97); }
+  button.cta:disabled { opacity: 0.55; cursor: not-allowed; }
+  button.cta.secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  .status {
+    margin: 18px 0 0;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    display: none;
+  }
+  .status.show { display: block; }
+  .status b { color: var(--text); font-weight: 600; }
+  .status.error {
+    border-color: rgba(255,107,61,0.35);
+    background: rgba(255,107,61,0.06);
+  }
+  .status.success {
+    border-color: rgba(94,234,212,0.35);
+    background: rgba(94,234,212,0.05);
+  }
+  .clips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .clip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .clip:hover {
+    border-color: rgba(255,255,255,0.22);
+  }
+  .clip video {
+    width: 100%;
+    aspect-ratio: 4/5;
+    object-fit: cover;
+    display: block;
+    background: #000;
+    cursor: pointer;
+  }
+  .tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.08);
+    color: var(--text-muted);
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-left: 6px;
+    vertical-align: 1px;
+  }
+  .clip-info {
+    padding: 11px 12px 12px;
+  }
+  .clip-time {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 9px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  .clip-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .clip-actions button {
+    flex: 1;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 4px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .clip-actions button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .manual { margin-top: 26px; padding: 22px 20px; }
+  .manual h3 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+  .manual p {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    margin: 0 0 14px;
+    line-height: 1.5;
+  }
+  .manual input {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 13px 15px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13.5px;
+    transition: border-color 0.15s;
+  }
+  .manual input::placeholder { color: rgba(243,246,249,0.32); }
+  .manual input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .spinner {
+    display: inline-block;
+    width: 13px; height: 13px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: -2px;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+  /* Subtle wave svg accent in header */
+  .wave-accent {
+    position: absolute;
+    top: 6px; right: -4px;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  @media (max-width: 380px) {
+    .stepper .value { min-width: 100px; font-size: 14px; }
+    .clips-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="position:relative">
+      <svg class="wave-accent" width="120" height="60" viewBox="0 0 120 60" fill="none">
+        <path d="M0 40 Q 15 20, 30 40 T 60 40 T 90 40 T 120 40" stroke="#ff6b3d" stroke-width="1.5" fill="none"/>
+        <path d="M0 48 Q 15 28, 30 48 T 60 48 T 90 48 T 120 48" stroke="#5eead4" stroke-width="1.5" fill="none" opacity="0.5"/>
+      </svg>
+      <div class="eyebrow">UrbnSurf Sydney</div>
+      <h1>Wave <em>grabber</em></h1>
+    </div>
+    <p class="subtitle">Grab your free preview clip from Flowstate — landscape or portrait, in two taps.</p>
+  </header>
+
+  <div class="card session-card">
+    <div class="row">
+      <div class="label">Date</div>
+      <div class="stepper">
+        <button id="datePrev" aria-label="Previous day">‹</button>
+        <div class="value" id="dateVal">—</div>
+        <button id="dateNext" aria-label="Next day">›</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">Session</div>
+      <div class="stepper">
+        <button id="hourPrev" aria-label="Previous hour">‹</button>
+        <div class="value" id="hourVal">—</div>
+        <button id="hourNext" aria-label="Next hour">›</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="label">Direction</div>
+      <div class="toggle" id="dirToggle">
+        <button data-dir="left">Left</button>
+        <button data-dir="right" class="active">Right</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="cta" id="findBtn">Find my clips</button>
+      <button class="cta secondary" id="openBtn">Open on Flowstate ↗</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="clips-grid" id="clipsGrid"></div>
+
+  <div class="card manual">
+    <h3>Plan B: paste a URL</h3>
+    <p>If auto-find can't see Flowstate's clips, open the Flowstate page (button above), tap your preview to play it, then share/copy the video URL and paste here. We'll set up landscape & portrait downloads automatically.</p>
+    <input type="text" id="manualUrl" placeholder="https://d2gh9baohpgypw.cloudfront.net/…" autocomplete="off" spellcheck="false">
+  </div>
+</div>
+
+<script>
+const POOL = 'urbnsurf-sydney';
+const CF_HOST = 'd2gh9baohpgypw.cloudfront.net';
+const API_BASE = 'https://api.flowstate.zone/api/v1/session';
+
+const state = {
+  date: null,
+  hour: 18,
+  dir: 'right',
+  lastJson: null,
+};
+
+// Defaults: literal previous hour (and previous day if we just rolled past midnight).
+function initDefaults() {
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  state.date = new Date(oneHourAgo.getFullYear(), oneHourAgo.getMonth(), oneHourAgo.getDate());
+  state.hour = oneHourAgo.getHours();
+  render();
+}
+
+function fmtDate(d) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const cmp = new Date(d); cmp.setHours(0,0,0,0);
+  const diff = Math.round((cmp - today) / 86400000);
+  if (diff === 0) return 'Today, ' + d.toLocaleDateString('en-AU', { month: 'short', day: 'numeric' });
+  if (diff === -1) return 'Yesterday, ' + d.toLocaleDateString('en-AU', { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString('en-AU', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function isoDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
+}
+function fmtHour(h) {
+  const next = (h + 1) % 24;
+  const ampm = x => x < 12 ? 'AM' : 'PM';
+  const h12 = x => ((x % 12) || 12);
+  return `${h12(h)}–${h12(next)} ${ampm(h)}`;
+}
+function hourCode(h) {
+  return String(h).padStart(2, '0') + '00';
+}
+function flowstateUrl() {
+  return `https://flowstate.zone/en/pool/${POOL}/clip-finder/${isoDate(state.date)}/${hourCode(state.hour)}/${state.dir}`;
+}
+// API uses UTC, while the Flowstate page URL and our UI use Sydney wall-clock.
+// e.g. 6pm Sydney 2026-05-11 (AEST, UTC+10) → 2026-05-11T08:00:00.
+// Handles AEST/AEDT automatically via Intl.
+function sydneyWallToUtcIso(date, hour) {
+  const probe = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), hour - 10, 0, 0));
+  const svStr = probe.toLocaleString('sv-SE', { timeZone: 'Australia/Sydney' });
+  const sydneyAsUtc = new Date(svStr.replace(' ', 'T') + 'Z');
+  const offsetMs = sydneyAsUtc.getTime() - probe.getTime();
+  const utc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), hour, 0, 0) - offsetMs);
+  return utc.toISOString().slice(0, 19);
+}
+function apiUrl() {
+  return `${API_BASE}/${POOL}/${state.dir}/${encodeURIComponent(sydneyWallToUtcIso(state.date, state.hour))}`;
+}
+
+function render() {
+  document.getElementById('dateVal').textContent = fmtDate(state.date);
+  document.getElementById('hourVal').textContent = fmtHour(state.hour);
+  document.querySelectorAll('#dirToggle button').forEach(b => {
+    b.classList.toggle('active', b.dataset.dir === state.dir);
+  });
+}
+
+document.getElementById('datePrev').onclick = () => { state.date = new Date(state.date.getTime() - 86400000); render(); };
+document.getElementById('dateNext').onclick = () => { state.date = new Date(state.date.getTime() + 86400000); render(); };
+document.getElementById('hourPrev').onclick = () => { state.hour = (state.hour + 23) % 24; render(); };
+document.getElementById('hourNext').onclick = () => { state.hour = (state.hour + 1) % 24; render(); };
+document.querySelectorAll('#dirToggle button').forEach(b => {
+  b.onclick = () => { state.dir = b.dataset.dir; render(); };
+});
+document.getElementById('openBtn').onclick = () => {
+  window.open(flowstateUrl(), '_blank', 'noopener');
+};
+
+function setStatus(html, type = '') {
+  const el = document.getElementById('status');
+  if (!html) { el.classList.remove('show'); el.className = 'status'; return; }
+  el.className = 'status show ' + type;
+  el.innerHTML = html;
+}
+
+async function fetchJson(url) {
+  const res = await fetch(url, { redirect: 'follow' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}function extractClips(json) {
+  const persons = json?.data?.persons || [];
+  return persons
+    .map(p => ({
+      id: p.person_id,
+      previewVideo: p.headshot_thumbnail,
+      previewPoster: (p.headshot_thumbnail_stills && p.headshot_thumbnail_stills[0]) || null,
+      landscape: p.landscape_video,
+      portrait: p.portrait_video,
+      waveCount: p.wave_count,
+      totalLength: p.total_length,
+      unidentified: /^999_/.test(p.person_id || ''),
+    }))
+    .filter(c => c.previewVideo || c.landscape || c.portrait);
+}
+
+function parseWaveUrl(url) {
+  if (!url || !url.includes(CF_HOST)) return null;
+  const formatMatch = url.match(/_(landscape|portrait)\.mp4(?:\?.*)?$/);
+  if (!formatMatch) return null;
+  const landscape = url.replace(/_(landscape|portrait)\.mp4(\?.*)?$/, '_landscape.mp4$2');
+  const portrait = url.replace(/_(landscape|portrait)\.mp4(\?.*)?$/, '_portrait.mp4$2');
+  return {
+    id: 'manual',
+    previewVideo: landscape,
+    previewPoster: null,
+    landscape,
+    portrait,
+  };
+}
+
+function fmtDuration(seconds) {
+  if (!seconds && seconds !== 0) return '';
+  const s = Math.round(seconds);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m > 0 ? `${m}m ${r}s` : `${r}s`;
+}
+
+function downloadFilename(url, format) {
+  const ts = (url.match(/(\d{4}-\d{2}-\d{2})_(\d{2}-\d{2}-\d{2})/) || [])[0] || 'wave';
+  return `urbnsurf-${ts.replace(/_/g, '-')}-${format}.mp4`;
+}
+
+async function downloadClip(clip, format) {
+  const url = format === 'portrait' ? clip.portrait : clip.landscape;
+  if (!url) return;
+  const name = downloadFilename(url, format);
+  try {
+    const r = await fetch(url, { mode: 'cors' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const blob = await r.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+    return;
+  } catch (_) {}
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.download = name;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+}
+
+function renderClips(clips) {
+  const grid = document.getElementById('clipsGrid');
+  grid.innerHTML = '';
+  if (!clips.length) {
+    grid.innerHTML = '<div class="empty">No clips yet — try the manual paste below.</div>';
+    return;
+  }
+  clips.forEach((clip, i) => {
+    const card = document.createElement('div');
+    card.className = 'clip';
+    const meta = [
+      clip.waveCount ? `${clip.waveCount} wave${clip.waveCount === 1 ? '' : 's'}` : null,
+      clip.totalLength ? fmtDuration(clip.totalLength) : null,
+    ].filter(Boolean).join(' · ');
+    const tag = clip.unidentified ? '<span class="tag">Unidentified</span>' : '';
+    const previewSrc = clip.previewVideo || clip.landscape || clip.portrait;
+    card.innerHTML = `
+      <video src="${previewSrc}"
+             ${clip.previewPoster ? `poster="${clip.previewPoster}"` : ''}
+             muted loop playsinline preload="metadata"
+             onmouseenter="this.play()" onmouseleave="this.pause()"
+             onclick="this.paused?this.play():this.pause()"></video>
+      <div class="clip-info">
+        <div class="clip-time">${meta || '&nbsp;'}${tag ? ' ' + tag : ''}</div>
+        <div class="clip-actions">
+          <button data-i="${i}" data-fmt="landscape" ${!clip.landscape ? 'disabled' : ''}>▭ Landscape</button>
+          <button data-i="${i}" data-fmt="portrait" ${!clip.portrait ? 'disabled' : ''}>▯ Portrait</button>
+        </div>
+      </div>
+    `;
+    card.querySelectorAll('.clip-actions button').forEach(b => {
+      b.onclick = () => downloadClip(clips[parseInt(b.dataset.i,10)], b.dataset.fmt);
+    });
+    const v = card.querySelector('video');
+    v.play().catch(() => {});
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('findBtn').onclick = async () => {
+  const btn = document.getElementById('findBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Searching…';
+  setStatus('');
+  document.getElementById('clipsGrid').innerHTML = '';
+  state.lastJson = null;
+
+  try {
+    const data = await fetchJson(apiUrl());
+    state.lastJson = data;
+    const clips = extractClips(data);
+    if (clips.length) {
+      renderClips(clips);
+      setStatus(`Found <b>${clips.length}</b> surfer${clips.length === 1 ? '' : 's'} in this session. Spot yourself by the preview, then grab landscape or portrait. <a href="#" id="dumpJson" style="color:var(--foam);text-decoration:underline">Raw JSON</a>`, 'success');
+      document.getElementById('dumpJson').onclick = (e) => {
+        e.preventDefault();
+        const blob = new Blob([JSON.stringify(state.lastJson, null, 2)], { type: 'application/json' });
+        window.open(URL.createObjectURL(blob), '_blank');
+      };
+    } else {
+      setStatus(`The API responded, but no surfers were grouped for this session yet. Flowstate usually finishes processing shortly after the session ends — try again in a few minutes.`, 'error');
+    }
+  } catch (e) {
+    setStatus(`Couldn't reach the Flowstate API (${e.message}). Use <b>Open on Flowstate ↗</b> and paste a wave URL into Plan B below.`, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Find my clips';
+  }
+};
+
+document.getElementById('manualUrl').addEventListener('input', (e) => {
+  const url = e.target.value.trim();
+  if (!url) {
+    document.getElementById('clipsGrid').innerHTML = '';
+    setStatus('');
+    return;
+  }
+  const parsed = parseWaveUrl(url);
+  if (parsed) {
+    renderClips([parsed]);
+    setStatus('Parsed your URL. Both formats are ready below.', 'success');
+  } else if (url.length > 30) {
+    setStatus('That doesn\'t look like a cloudfront wave URL. It should start with <b>https://d2gh9baohpgypw.cloudfront.net/</b> and end in <b>_landscape.mp4</b> or <b>_portrait.mp4</b>.', 'error');
+  }
+});
+
+initDefaults();
+</script>
+</body>
+</html>
